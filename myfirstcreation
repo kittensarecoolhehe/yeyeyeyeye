@@ -1,0 +1,99 @@
+// Unity C# Scripts for Roblox-style iOS Game Starter
+// ENGINE: Unity (URP recommended)
+
+// =============================
+// PlayerMovement.cs
+// =============================
+using UnityEngine;
+
+public class PlayerMovement : MonoBehaviour
+{
+    public float moveSpeed = 6f;
+    public float jumpForce = 7f;
+    public float gravityMultiplier = 2f;
+
+    private Rigidbody rb;
+    private bool isGrounded;
+
+    void Start()
+    {
+        rb = GetComponent<Rigidbody>();
+    }
+
+    void Update()
+    {
+        float x = Input.GetAxis("Horizontal");
+        float z = Input.GetAxis("Vertical");
+
+        Vector3 move = new Vector3(x, 0, z) * moveSpeed;
+        rb.velocity = new Vector3(move.x, rb.velocity.y, move.z);
+
+        if (Input.GetButtonDown("Jump") && isGrounded)
+        {
+            rb.AddForce(Vector3.up * jumpForce, ForceMode.Impulse);
+            isGrounded = false;
+        }
+    }
+
+    void FixedUpdate()
+    {
+        rb.AddForce(Physics.gravity * gravityMultiplier, ForceMode.Acceleration);
+    }
+
+    void OnCollisionEnter(Collision collision)
+    {
+        if (collision.gameObject.CompareTag("Ground"))
+        {
+            isGrounded = true;
+        }
+    }
+}
+
+// =============================
+// CameraFollow.cs
+// =============================
+using UnityEngine;
+
+public class CameraFollow : MonoBehaviour
+{
+    public Transform target;
+    public Vector3 offset = new Vector3(0, 5, -7);
+    public float smoothSpeed = 5f;
+
+    void LateUpdate()
+    {
+        if (!target) return;
+        Vector3 desiredPosition = target.position + offset;
+        transform.position = Vector3.Lerp(transform.position, desiredPosition, smoothSpeed * Time.deltaTime);
+        transform.LookAt(target);
+    }
+}
+
+// =============================
+// SimpleObby.cs
+// =============================
+using UnityEngine;
+
+public class SimpleObby : MonoBehaviour
+{
+    public Transform respawnPoint;
+
+    void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            other.transform.position = respawnPoint.position;
+        }
+    }
+}
+
+// =============================
+// README (Setup Instructions)
+// =============================
+// 1. Create new Unity 3D (URP) project
+// 2. Switch platform to iOS
+// 3. Add Capsule -> Player (add Rigidbody, PlayerMovement)
+// 4. Add Camera -> attach CameraFollow
+// 5. Create platforms tagged 'Ground'
+// 6. Build Obby obstacles with cubes
+// 7. Add lighting, skybox, post-processing
